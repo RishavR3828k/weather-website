@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherScope | Weather Analysis & Forecasting</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">☼</div><div><b>Weather<span>Scope</span></b><small>WEATHER INTELLIGENCE</small></div></div>
+    <div class="nav-label">DASHBOARD</div>
+    <button class="nav active" data-page="overview"><span>▦</span> Overview</button>
+    <button class="nav" data-page="temperature"><span>⌁</span> Temperature</button>
+    <button class="nav" data-page="rainfall"><span>☂</span> Rainfall</button>
+    <button class="nav" data-page="humidity"><span>◌</span> Humidity & Wind</button>
+    <button class="nav" data-page="forecast"><span>↗</span> Forecast</button>
+    <button class="nav" data-page="compare"><span>⇄</span> Two-city compare</button>
+    <button class="nav" data-page="citycompare"><span>▤</span> City comparison</button>
+    <div class="nav-label tools-label">DATA</div>
+    <button class="nav" id="uploadNav"><span>⇧</span> Upload CSV</button>
+    <button class="nav" id="downloadBtn"><span>↓</span> Export CSV</button>
+    <div class="side-bottom"><div class="connection"><i></i><div><b id="connectionText">Connecting…</b><small>Open-Meteo weather service</small></div></div><div class="side-foot">ACADEMIC CAPSTONE<br><b>Weather Analysis & Forecasting System</b></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">WEATHER ANALYTICS PLATFORM</div><h1 id="pageTitle">Weather overview</h1><p class="subtitle">Analyze historical patterns and explore upcoming weather conditions.</p></div>
+      <div class="top-meta"><span class="live-badge"><i></i> LIVE WEATHER</span><span class="date-badge" id="today">—</span></div>
+    </header>
+
+    <section class="searchbar">
+      <div class="city-search"><span class="pin">⌖</span><input id="cityInput" value="Moradabad" placeholder="Search city..." aria-label="Search city"><button id="searchBtn">Search <b>↗</b></button></div>
+      <div class="date-filters"><label>FROM <input id="fromDate" type="date" value="2024-04-01"></label><span>—</span><label>TO <input id="toDate" type="date"></label><button class="apply" id="applyBtn">Apply filters</button></div>
+    </section>
+
+    <div class="status-line" id="statusLine">Loading live weather and historical data…</div>
+
+    <section class="page active" id="page-overview">
+      <div class="section-head"><div><div class="eyebrow">AT A GLANCE</div><h2>Weather summary</h2></div><span class="period" id="periodText">Selected historical period</span></div>
+      <div class="kpis">
+        <article class="kpi primary"><div class="kpi-head">CURRENT TEMPERATURE <span>☀</span></div><div class="kpi-value" id="currentTemp">—<small>°C</small></div><div class="kpi-foot" id="currentCondition">Waiting for live data</div></article>
+        <article class="kpi"><div class="kpi-head">AVERAGE TEMPERATURE <span class="blue">⌁</span></div><div class="kpi-value" id="avgTemp">—<small>°C</small></div><div class="kpi-foot">Historical selected period</div></article>
+        <article class="kpi"><div class="kpi-head">MAXIMUM TEMPERATURE <span class="orange">↗</span></div><div class="kpi-value" id="maxTemp">—<small>°C</small></div><div class="kpi-foot" id="maxDate">Highest daily maximum</div></article>
+        <article class="kpi"><div class="kpi-head">TOTAL RAINFALL <span class="aqua">☂</span></div><div class="kpi-value" id="totalRain">—<small>mm</small></div><div class="kpi-foot">Accumulated precipitation</div></article>
+      </div>
+      <div class="grid-two">
+        <article class="panel large"><div class="panel-title"><div><h3>Temperature trend</h3><p>Daily temperature movement</p></div><div class="legend"><span><i class="l-blue"></i>Mean</span><span><i class="l-orange"></i>Max</span><span><i class="l-teal"></i>Min</span></div></div><div class="chart-box"><canvas id="overviewTemp"></canvas></div></article>
+        <article class="panel"><div class="panel-title"><div><h3>Weather insights</h3><p>Automatically calculated</p></div><span class="spark">✧</span></div><div class="insights" id="insights"><p>Insights will appear after data loads.</p></div></article>
+        <article class="panel"><div class="panel-title"><div><h3>Monthly rainfall</h3><p>Accumulated rainfall by month</p></div><span class="unit">MM</span></div><div class="chart-box"><canvas id="overviewRain"></canvas></div></article>
+        <article class="panel"><div class="panel-title"><div><h3>Humidity trend</h3><p>Monthly average humidity</p></div><span class="unit">%</span></div><div class="chart-box"><canvas id="overviewHumidity"></canvas></div></article>
+      </div>
+    </section>
+
+    <section class="page" id="page-temperature">
+      <div class="section-head"><div><div class="eyebrow">HISTORICAL ANALYSIS</div><h2>Temperature analysis</h2></div><span class="period">Daily & monthly patterns</span></div>
+      <div class="kpis compact"><article class="kpi"><div class="kpi-head">AVERAGE <span>☼</span></div><div class="kpi-value" id="tAvg">—<small>°C</small></div></article><article class="kpi"><div class="kpi-head">AVERAGE HIGH <span class="orange">↗</span></div><div class="kpi-value" id="tHigh">—<small>°C</small></div></article><article class="kpi"><div class="kpi-head">AVERAGE LOW <span class="blue">↘</span></div><div class="kpi-value" id="tLow">—<small>°C</small></div></article><article class="kpi"><div class="kpi-head">TEMPERATURE RANGE <span class="aqua">↕</span></div><div class="kpi-value" id="tRange">—<small>°C</small></div></article></div>
+      <div class="grid-two"><article class="panel large full"><div class="panel-title"><div><h3>Daily temperature series</h3><p>Use the selector to change the metric</p></div><select id="tempMetric"><option value="mean">Mean temperature</option><option value="max">Maximum temperature</option><option value="min">Minimum temperature</option></select></div><div class="chart-box high"><canvas id="tempDaily"></canvas></div></article><article class="panel"><div class="panel-title"><div><h3>Monthly average temperature</h3><p>Seasonal variation across months</p></div></div><div class="chart-box"><canvas id="tempMonthly"></canvas></div></article><article class="panel"><div class="panel-title"><div><h3>Temperature distribution</h3><p>Number of days in each range</p></div></div><div class="chart-box"><canvas id="tempDistribution"></canvas></div></article></div>
+    </section>
+
+    <section class="page" id="page-rainfall">
+      <div class="section-head"><div><div class="eyebrow">PRECIPITATION ANALYSIS</div><h2>Rainfall analysis</h2></div><span class="period">Rainfall behaviour</span></div>
+      <div class="kpis compact"><article class="kpi"><div class="kpi-head">TOTAL RAINFALL <span class="aqua">☂</span></div><div class="kpi-value" id="rTotal">—<small>mm</small></div></article><article class="kpi"><div class="kpi-head">RAINY DAYS <span class="blue">◉</span></div><div class="kpi-value" id="rDays">—<small>days</small></div></article><article class="kpi"><div class="kpi-head">WETTEST DAY <span class="orange">↗</span></div><div class="kpi-value" id="rPeak">—<small>mm</small></div></article><article class="kpi"><div class="kpi-head">DAILY AVERAGE <span>∅</span></div><div class="kpi-value" id="rAvg">—<small>mm</small></div></article></div>
+      <div class="grid-two"><article class="panel large full"><div class="panel-title"><div><h3>Monthly rainfall accumulation</h3><p>Identify wet and dry months</p></div><span class="unit">MM</span></div><div class="chart-box high"><canvas id="rainMonthly"></canvas></div></article><article class="panel"><div class="panel-title"><div><h3>Rainy vs dry days</h3><p>Distribution of rainy days</p></div></div><div class="chart-box"><canvas id="rainSplit"></canvas></div></article><article class="panel"><div class="panel-title"><div><h3>Rainfall by calendar month</h3><p>Average monthly accumulation</p></div></div><div class="chart-box"><canvas id="rainCalendar"></canvas></div></article></div>
+    </section>
+
+    <section class="page" id="page-humidity">
+      <div class="section-head"><div><div class="eyebrow">ATMOSPHERIC CONDITIONS</div><h2>Humidity & wind analysis</h2></div><span class="period">Moisture and airflow</span></div>
+      <div class="kpis compact"><article class="kpi"><div class="kpi-head">AVERAGE HUMIDITY <span class="blue">◌</span></div><div class="kpi-value" id="hAvg">—<small>%</small></div></article><article class="kpi"><div class="kpi-head">HIGHEST HUMIDITY <span class="aqua">↗</span></div><div class="kpi-value" id="hMax">—<small>%</small></div></article><article class="kpi"><div class="kpi-head">CURRENT WIND <span>➤</span></div><div class="kpi-value" id="windNow">—<small>km/h</small></div></article><article class="kpi"><div class="kpi-head">FEELS LIKE <span class="orange">♨</span></div><div class="kpi-value" id="feelsLike">—<small>°C</small></div></article></div>
+      <div class="grid-two"><article class="panel large full"><div class="panel-title"><div><h3>Daily humidity trend</h3><p>Relative humidity across the selected period</p></div><span class="unit">%</span></div><div class="chart-box high"><canvas id="humidityDaily"></canvas></div></article><article class="panel"><div class="panel-title"><div><h3>Monthly humidity</h3><p>Average humidity by month</p></div></div><div class="chart-box"><canvas id="humidityMonthly"></canvas></div></article><article class="panel"><div class="panel-title"><div><h3>Current conditions</h3><p>Live atmospheric readings</p></div></div><div class="live-details" id="liveDetails"></div></article></div>
+    </section>
+
+    <section class="page" id="page-forecast">
+      <div class="section-head"><div><div class="eyebrow">WEATHER OUTLOOK</div><h2>5-day forecast</h2></div><span class="period">Live forecast · Open-Meteo</span></div>
+      <div class="forecast-hero"><div><div class="eyebrow">CURRENT WEATHER</div><h2 id="forecastCity">Moradabad, India</h2><p id="forecastCondition">Loading current conditions…</p></div><div class="forecast-now"><span id="forecastIcon">☀</span><b id="forecastTemp">—°</b></div></div>
+      <div class="forecast-grid" id="forecastCards"></div>
+      <article class="panel forecast-chart-panel"><div class="panel-title"><div><h3>Forecast temperature range</h3><p>Daily maximum and minimum temperatures</p></div></div><div class="chart-box high"><canvas id="forecastChart"></canvas></div></article>
+    </section>
+
+
+
+    <section class="page" id="page-compare">
+      <div class="section-head"><div><div class="eyebrow">LIVE WEATHER COMPARISON</div><h2>Two-city compare</h2></div><span class="period">Real-time conditions · Open-Meteo</span></div>
+      <article class="panel compare-controls">
+        <div><label for="compareCityA">CITY A</label><input id="compareCityA" value="Moradabad" placeholder="Enter first city"></div>
+        <div class="compare-vs">VS</div>
+        <div><label for="compareCityB">CITY B</label><input id="compareCityB" value="Delhi" placeholder="Enter second city"></div>
+        <button id="compareBtn">Compare cities ↗</button>
+      </article>
+      <div class="status-line" id="compareStatus">Choose two cities and compare their live weather.</div>
+      <div class="compare-cards" id="compareCards"></div>
+      <article class="panel"><div class="panel-title"><div><h3>Live metric comparison</h3><p>Temperature, feels-like temperature, humidity and wind</p></div></div><div class="chart-box high"><canvas id="twoCityChart"></canvas></div></article>
+    </section>
+
+    <section class="page" id="page-citycompare">
+      <div class="section-head"><div><div class="eyebrow">CITY LEADERBOARD</div><h2>City comparison</h2></div><span class="period">Compare up to 5 cities side by side</span></div>
+      <article class="panel compare-controls multi-controls">
+        <div><label for="multiCities">CITIES (comma separated)</label><input id="multiCities" value="Moradabad, Delhi, Mumbai, Bengaluru, Jaipur" placeholder="e.g. Delhi, Mumbai, Chennai"></div>
+        <button id="multiCompareBtn">Load comparison ↗</button>
+      </article>
+      <div class="status-line" id="multiStatus">Compare current conditions across multiple cities.</div>
+      <div class="compare-cards multi-cards" id="multiCityCards"></div>
+      <article class="panel"><div class="panel-title"><div><h3>Temperature comparison</h3><p>Live current temperature by city</p></div></div><div class="chart-box high"><canvas id="multiCityChart"></canvas></div></article>
+    </section>
+
+    <section class="import-strip"><div class="upload-icon">⇧</div><div><b>Have your own cleaned dataset?</b><p>Upload a CSV file to analyze your project data instead of demo data. Supported columns: date, temperature_2m_mean, temperature_2m_max, temperature_2m_min, precipitation_sum, relative_humidity_2m_mean.</p><small id="csvStatus">No custom CSV uploaded.</small></div><label class="upload-btn" for="csvFile">Choose CSV</label><input id="csvFile" type="file" accept=".csv" hidden></section>
+    <footer>WEATHER ANALYSIS & FORECASTING SYSTEM <span>Data source: Open-Meteo · Interactive academic dashboard</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body></html>
