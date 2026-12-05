@@ -1,10 +1,14 @@
 <!DOCTYPE html>
+{% load static %}<!-- NEW: needed so Django can resolve the static file URLs below -->
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>WeatherScope | Weather Analysis & Forecasting</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- NEW: Leaflet (risk map) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 <div class="app">
@@ -18,6 +22,10 @@
     <button class="nav" data-page="forecast"><span>↗</span> Forecast</button>
     <button class="nav" data-page="compare"><span>⇄</span> Two-city compare</button>
     <button class="nav" data-page="citycompare"><span>▤</span> City comparison</button>
+    <!-- NEW: Heavy Rainfall Risk Detection nav item -->
+    <button class="nav" data-page="rainrisk"><span>⛈</span> Heavy rainfall risk</button>
+    <button class="nav" data-page="riskmap"><span>⌖</span> Risk map</button>
+    <button class="nav" data-page="modelperf"><span>▥</span> Model performance</button>
     <div class="nav-label tools-label">DATA</div>
     <button class="nav" id="uploadNav"><span>⇧</span> Upload CSV</button>
     <button class="nav" id="downloadBtn"><span>↓</span> Export CSV</button>
@@ -104,10 +112,98 @@
       <article class="panel"><div class="panel-title"><div><h3>Temperature comparison</h3><p>Live current temperature by city</p></div></div><div class="chart-box high"><canvas id="multiCityChart"></canvas></div></article>
     </section>
 
+    <!-- ===== NEW: Heavy Rainfall Risk Detection (all ids prefixed "rr") ===== -->
+    <section class="page" id="page-rainrisk">
+      <div class="section-head"><div><div class="eyebrow">DISASTER PREDICTION</div><h2>Heavy rainfall risk detection</h2></div><span class="period">Next 72 hours · Open-Meteo via Django</span></div>
+      <article class="panel compare-controls rr-controls">
+        <div><label for="rrCityInput">LOCATION</label><input id="rrCityInput" placeholder="Search any city, e.g. Mumbai" autocomplete="off" maxlength="100"></div>
+        <div><label for="rrDateInput">REPLAY A PAST DATE (OPTIONAL)</label><input id="rrDateInput" type="date" title="Leave empty for the live forecast"></div>
+        <button id="rrSearchBtn" type="button">Check rainfall risk ↗</button>
+      </article>
+      <div class="status-line" id="rrStatus" role="status" aria-live="polite">Search a city to analyse its heavy rainfall risk.</div>
+
+      <div id="rrResults" hidden>
+        <article class="rr-risk-banner rr-unknown" id="rrRiskBanner">
+          <div class="rr-banner-main"><small>CURRENT LOCATION</small><h3 id="rrLocation">—</h3><p id="rrWindowText">—</p></div>
+          <div class="rr-banner-stat"><small>RISK CATEGORY</small><span class="rr-badge" id="rrRiskCategory">—</span></div>
+          <div class="rr-banner-stat"><small>RISK SCORE</small><b id="rrRiskScore">—<span> / 4</span></b></div>
+          <div class="rr-banner-stat"><small>CONFIDENCE</small><b id="rrConfidence">—</b></div>
+        </article>
+
+        <div class="kpis rr-kpis">
+          <article class="kpi"><div class="kpi-head">EXPECTED RAIN · NEXT 24 H <span class="aqua">☂</span></div><div class="kpi-value" id="rrRain24">—<small>mm</small></div><div class="kpi-foot" id="rrRain72">Next 72 h: —</div></article>
+          <article class="kpi"><div class="kpi-head">MAX 3-HOUR RAINFALL <span class="orange">↗</span></div><div class="kpi-value" id="rrMax3h">—<small>mm</small></div><div class="kpi-foot" id="rrRisk3h">Rolling 3-hour total</div></article>
+          <article class="kpi"><div class="kpi-head">MAX 24-HOUR RAINFALL <span class="blue">◉</span></div><div class="kpi-value" id="rrMax24h">—<small>mm</small></div><div class="kpi-foot" id="rrRisk24h">Rolling 24-hour total</div></article>
+          <article class="kpi"><div class="kpi-head">RAIN PROBABILITY (PEAK) <span>◌</span></div><div class="kpi-value" id="rrProbability">—<small>%</small></div><div class="kpi-foot" id="rrQuality">Data quality: —</div></article>
+        </div>
+
+        <!-- NEW: ML heavy-rain prediction + flood-risk indicator -->
+        <div class="grid-two rr-grid rr-ml-grid">
+          <article class="panel"><div class="panel-title"><div><h3>ML heavy-rain prediction</h3><p id="rrMlSub">Gradient-boosting model trained on 5 years of local data</p></div><span class="unit">ML</span></div>
+            <div id="rrMlBody">
+              <div class="rr-prob"><div class="rr-prob-head"><span>Next 6 hours <small>(≥ 25 mm)</small></span><b id="rrMl6">—</b></div><div class="rr-bar"><i id="rrMl6Bar"></i></div><div class="rr-prob-foot"><span id="rrMl6Badge" class="rr-mini">—</span><small id="rrMl6Thr"></small></div></div>
+              <div class="rr-prob"><div class="rr-prob-head"><span>Next 24 hours <small>(≥ 64.5 mm)</small></span><b id="rrMl24">—</b></div><div class="rr-bar"><i id="rrMl24Bar"></i></div><div class="rr-prob-foot"><span id="rrMl24Badge" class="rr-mini">—</span><small id="rrMl24Thr"></small></div></div>
+              <p class="rr-note" id="rrMlNote"></p>
+              <div class="rr-why"><b>Why? (24 h model)</b><p id="rrMlWhy">—</p></div>
+            </div>
+          </article>
+          <article class="panel"><div class="panel-title"><div><h3>Flood-risk indicator</h3><p>Soil saturation + past rain + forecast + ML probability</p></div><span class="spark">≋</span></div>
+            <div class="rr-flood-steps"><span id="rrFlood1">Level 1<br><small>Low</small></span><span id="rrFlood2">Level 2<br><small>Moderate</small></span><span id="rrFlood3">Level 3<br><small>Critical</small></span></div>
+            <h4 class="rr-flood-title" id="rrFloodTitle">—</h4><p class="rr-note" id="rrFloodDesc"></p><ul class="rr-reco-list" id="rrFloodReasons"></ul>
+          </article>
+        </div>
+
+        <article class="panel"><div class="panel-title"><div><h3>Hourly rainfall forecast</h3><p>Hourly rainfall, rolling 3-hour total and rain probability</p></div><span class="unit">MM</span></div><div class="chart-box high"><canvas id="rrHourlyChart"></canvas></div></article>
+
+        <div class="grid-two rr-grid">
+          <article class="panel"><div class="panel-title"><div><h3>Weather alerts</h3><p>Generated from the forecast</p></div><span class="spark">⚠</span></div><div class="rr-alerts" id="rrAlerts"></div></article>
+          <article class="panel"><div class="panel-title"><div><h3>Safety recommendations</h3><p>Based on the detected risk level</p></div><span class="spark">✚</span></div><ul class="rr-reco-list" id="rrRecommendations"></ul></article>
+        </div>
+        <!-- NEW: Explainable AI assistant -->
+        <article class="panel rr-chat"><div class="panel-title"><div><h3>Explainable AI assistant</h3><p>Ask why a risk level was given. Answers use the model's real numbers.</p></div><span class="spark">✦</span></div>
+          <div class="rr-chat-log" id="rrChatLog" aria-live="polite"><div class="rr-msg rr-bot">Search a city first, then ask me a question.</div></div>
+          <div class="rr-chat-suggest" id="rrChatSuggest"><button type="button" data-q="Why is the risk what it is?">Why is the risk what it is?</button><button type="button" data-q="Will it flood tonight?">Will it flood tonight?</button><button type="button" data-q="What should I do?">What should I do?</button><button type="button" data-q="How sure are you?">How sure are you?</button></div>
+          <div class="rr-chat-form"><input id="rrChatInput" placeholder="Ask a question…" maxlength="300" autocomplete="off"><button id="rrChatSend" type="button">Ask ↗</button></div>
+        </article>
+        <p class="rr-disclaimer">This is a model-based indicator built from forecast data, not an official warning. For official alerts, follow your national or local meteorological service (for example IMD in India).</p>
+      </div>
+    </section>
+    <!-- ===== END NEW: Heavy Rainfall Risk Detection ===== -->
+
+    <!-- ===== NEW: Location-wise risk map ===== -->
+    <section class="page" id="page-riskmap">
+      <div class="section-head"><div><div class="eyebrow">GIS RISK MAPPING</div><h2>Location-wise risk map</h2></div><span class="period">3×3 zones · next 24 h · rain, soil, elevation, slope</span></div>
+      <article class="panel compare-controls rr-controls"><div><label for="rmCityInput">LOCATION</label><input id="rmCityInput" placeholder="e.g. Dehradun" autocomplete="off" maxlength="100"></div><div><label for="rmDateInput">REPLAY A PAST DATE (OPTIONAL)</label><input id="rmDateInput" type="date" title="Leave empty for the live forecast"></div><button id="rmBtn" type="button">Load risk map ↗</button></article>
+      <div class="status-line" id="rmStatus" role="status">Search a city to see its zone-by-zone risk.</div>
+      <div class="grid-two rm-grid">
+        <article class="panel"><div id="rmMap" class="rm-map"></div></article>
+        <article class="panel"><div class="panel-title"><div><h3>Zone risk scores</h3><p>0 = safest, 10 = highest risk</p></div></div><div class="rm-table-wrap"><table class="mp-table" id="rmTable"><thead><tr><th>Zone</th><th>Score</th><th>Rain 24 h</th><th>Soil</th><th>Elev.</th><th>Slope</th></tr></thead><tbody></tbody></table></div><p class="rr-disclaimer" id="rmWeights"></p></article>
+      </div>
+      <p class="rr-disclaimer">Zones are ~9 km apart. Score = weighted mix of forecast rain, soil saturation, low elevation and flat terrain (water collects in low, flat, wet places). It is an indicator, not an official flood map. Map © OpenStreetMap contributors.</p>
+    </section>
+
+    <!-- ===== NEW: Model performance ===== -->
+    <section class="page" id="page-modelperf">
+      <div class="section-head"><div><div class="eyebrow">FORECAST RELIABILITY</div><h2>Model performance &amp; comparison</h2></div><span class="period" id="mpPeriod">Real measured results</span></div>
+      <div class="status-line" id="mpStatus" role="status">Loading model results…</div>
+      <div id="mpBody" hidden>
+        <div class="grid-two rr-grid">
+          <article class="panel"><div class="panel-title"><div><h3>Heavy-rain detection (F1 score)</h3><p>Higher is better · tested on an unseen year</p></div></div><div class="chart-box high"><canvas id="mpF1Chart"></canvas></div></article>
+          <article class="panel"><div class="panel-title"><div><h3>What the model looks at</h3><p>Feature importance, 24 h model (%)</p></div></div><div class="chart-box high"><canvas id="mpImpChart"></canvas></div></article>
+        </div>
+        <article class="panel mp-panel"><div class="panel-title"><div><h3 id="mpRain24Title">Heavy rain in next 24 h</h3><p id="mpRain24Sub"></p></div></div><div class="rm-table-wrap"><table class="mp-table" id="mpRain24"></table></div></article>
+        <article class="panel mp-panel"><div class="panel-title"><div><h3 id="mpRain6Title">Heavy rain in next 6 h</h3><p id="mpRain6Sub"></p></div></div><div class="rm-table-wrap"><table class="mp-table" id="mpRain6"></table></div></article>
+        <article class="panel mp-panel"><div class="panel-title"><div><h3>Temperature 24 h ahead</h3><p>Error in °C (lower is better)</p></div></div><div class="rm-table-wrap"><table class="mp-table" id="mpTemp"></table></div></article>
+        <article class="panel mp-panel"><div class="panel-title"><div><h3>Local dataset</h3><p>Open-Meteo archive (ERA5 reanalysis), hourly</p></div></div><div class="rm-table-wrap"><table class="mp-table" id="mpDataset"></table></div></article>
+        <p class="rr-disclaimer" id="mpNote"></p>
+      </div>
+    </section>
+    <!-- ===== END NEW ===== -->
+
     <section class="import-strip"><div class="upload-icon">⇧</div><div><b>Have your own cleaned dataset?</b><p>Upload a CSV file to analyze your project data instead of demo data. Supported columns: date, temperature_2m_mean, temperature_2m_max, temperature_2m_min, precipitation_sum, relative_humidity_2m_mean.</p><small id="csvStatus">No custom CSV uploaded.</small></div><label class="upload-btn" for="csvFile">Choose CSV</label><input id="csvFile" type="file" accept=".csv" hidden></section>
-    <footer>WEATHER ANALYSIS & FORECASTING SYSTEM <span>Data source: Open-Meteo · Interactive academic dashboard</span></footer>
+    <footer>WEATHER ANALYSIS & FORECASTING SYSTEM <span>Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> · Interactive academic dashboard</span></footer>
   </main>
 </div>
 <div class="toast" id="toast"></div>
-<script src="script.js"></script>
+<script src="{% static 'script.js' %}"></script>
 </body></html>

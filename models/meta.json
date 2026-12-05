@@ -1,0 +1,104 @@
+{
+  "features": [
+    "rain_1h",
+    "rain_3h",
+    "rain_6h",
+    "rain_24h",
+    "rain_72h",
+    "pressure",
+    "dpressure_3h",
+    "dpressure_6h",
+    "dpressure_24h",
+    "humidity",
+    "dhumidity_6h",
+    "dew_point",
+    "ddew_6h",
+    "dew_depression",
+    "temperature",
+    "dtemp_24h",
+    "cloud_cover",
+    "wind_speed",
+    "wind_u",
+    "wind_v",
+    "soil_0_7",
+    "soil_7_28",
+    "month_sin",
+    "month_cos",
+    "hour_sin",
+    "hour_cos",
+    "elevation"
+  ],
+  "soil_stats": {
+    "dehradun": {
+      "p5": 0.123,
+      "p95": 0.417
+    },
+    "delhi": {
+      "p5": 0.079,
+      "p95": 0.4
+    },
+    "mumbai": {
+      "p5": 0.084,
+      "p95": 0.433
+    },
+    "chennai": {
+      "p5": 0.08,
+      "p95": 0.412
+    },
+    "kolkata": {
+      "p5": 0.083,
+      "p95": 0.425
+    },
+    "guwahati": {
+      "p5": 0.25,
+      "p95": 0.508
+    },
+    "bengaluru": {
+      "p5": 0.153,
+      "p95": 0.496
+    },
+    "_global": {
+      "p5": 0.085,
+      "p95": 0.482
+    }
+  },
+  "elevation": {
+    "dehradun": 652.0,
+    "delhi": 214.0,
+    "mumbai": 6.0,
+    "chennai": 12.0,
+    "kolkata": 12.0,
+    "guwahati": 52.0,
+    "bengaluru": 910.0
+  },
+  "coords": {
+    "dehradun": [
+      30.333918,
+      77.97186
+    ],
+    "delhi": [
+      28.576448,
+      77.18678
+    ],
+    "mumbai": [
+      19.086115,
+      72.85291
+    ],
+    "chennai": [
+      13.110721,
+      80.2459
+    ],
+    "kolkata": [
+      22.601053,
+      88.31776
+    ],
+    "guwahati": [
+      26.115992,
+      91.77437
+    ],
+    "bengaluru": [
+      12.970123,
+      77.56364
+    ]
+  }
+}

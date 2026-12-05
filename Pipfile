@@ -1,0 +1,22 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+django = ">=5.0"
+pandas = "*"
+numpy = "*"
+pyarrow = "*"
+scikit-learn = "*"
+lightgbm = "*"
+joblib = "*"
+
+[dev-packages]
+matplotlib = "*"
+jupyter = "*"
+ipykernel = "*"
+nbconvert = "*"
+
+[requires]
+python_version = "3.13"
