@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "templates/index.html"
+        ],
+        "createdAt": "2026-12-05T16:35:01.952Z",
+        "reason": "false positive (agent): detector cannot resolve Django static stylesheet links; theme.css sets h1 34px, h2 24px, h3 16px, body 14px"
+      }
+    ]
+  }
+}

@@ -10,7 +10,7 @@ function safeMax(a){const v=a.filter(validNumber).map(Number);return v.length?Ma
 function safeMin(a){const v=a.filter(validNumber).map(Number);return v.length?Math.min(...v):null}
 function mean(a){let x=a.filter(validNumber).map(Number);return x.length?x.reduce((p,c)=>p+c,0)/x.length:null}
 function dateText(s){return new Date(s+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
-function chart(id,type,labels,datasets,opts={}){if(state.charts[id])state.charts[id].destroy();let ctx=$(id);if(!ctx)return;state.charts[id]=new Chart(ctx,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:datasets.length>1,labels:{usePointStyle:true,boxWidth:7,font:{size:9}}}},scales:type==="doughnut"?{}:{x:{grid:{display:false},ticks:{color:"#98a3b3",font:{size:9},maxTicksLimit:10}},y:{grid:{color:"#edf0f5"},ticks:{color:"#98a3b3",font:{size:9}}}},...opts}})}
+function chart(id,type,labels,datasets,opts={}){if(state.charts[id])state.charts[id].destroy();let ctx=$(id);if(!ctx)return;state.charts[id]=new Chart(ctx,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{display:datasets.length>1,labels:{usePointStyle:true,boxWidth:7,font:{size:9}}}},scales:type==="doughnut"?{}:{x:{grid:{display:false},ticks:{color:"#7c7f74",font:{size:9},maxTicksLimit:10}},y:{grid:{color:"#e4dfd1"},ticks:{color:"#7c7f74",font:{size:9}}}},...opts}})}
 function monthly(key,method="mean"){let m={};state.rows.forEach(r=>{if(r[key]==null||!Number.isFinite(+r[key]))return;let k=r.date.slice(0,7);(m[k]??=[]).push(+r[key])});return Object.entries(m).sort().map(([k,a])=>({key:k,label:new Date(k+"-01T12:00:00").toLocaleDateString("en",{month:"short",year:"2-digit"}),value:method==="sum"?a.reduce((x,y)=>x+y,0):mean(a)}))}
 function filtered(){let f=$("fromDate").value,t=$("toDate").value;return state.rows.filter(r=>r.date>=f&&r.date<=t)}
 function render(){
@@ -24,20 +24,20 @@ function render(){
  $("rTotal").innerHTML=fmt(rains.reduce((a,b)=>a+b,0))+"<small>mm</small>";$("rDays").innerHTML=rains.filter(v=>v>=1).length+'<small>days</small>';$("rPeak").innerHTML=fmt(safeMax(rains))+'<small>mm</small>';$("rAvg").innerHTML=fmt(mean(rains))+'<small>mm</small>';
  $("hAvg").innerHTML=fmt(mean(hums),0)+'<small>%</small>';$("hMax").innerHTML=fmt(safeMax(hums),0)+'<small>%</small>';
  const labels=rows.map(r=>r.date.slice(5));const sample=rows.length>700?rows.filter((r,i)=>i%Math.ceil(rows.length/700)===0):rows;
- chart("overviewTemp","line",sample.map(r=>r.date.slice(5)),[{label:"Mean",data:sample.map(r=>r.mean),borderColor:"#5579e9",backgroundColor:"#5579e91a",fill:true,tension:.25,pointRadius:0,borderWidth:2},{label:"Max",data:sample.map(r=>r.max),borderColor:"#efad61",tension:.25,pointRadius:0,borderWidth:1.3},{label:"Min",data:sample.map(r=>r.min),borderColor:"#5dbcc5",tension:.25,pointRadius:0,borderWidth:1.3}]);
- let mr=monthly("rain","sum");chart("overviewRain","bar",mr.map(x=>x.label),[{label:"Rainfall",data:mr.map(x=>x.value),backgroundColor:"#7ba9e8",borderRadius:4}]);
- let mh=monthly("humidity");chart("overviewHumidity","line",mh.map(x=>x.label),[{label:"Humidity",data:mh.map(x=>x.value),borderColor:"#8b7ad7",backgroundColor:"#8b7ad722",fill:true,tension:.3,pointRadius:2}]);
- let seasonal={Winter:[],Summer:[],Monsoon:[],Autumn:[]};rows.forEach(r=>{let m=+r.date.slice(5,7);let s=[12,1,2].includes(m)?"Winter":[3,4,5,6].includes(m)?"Summer":[7,8,9].includes(m)?"Monsoon":"Autumn";seasonal[s].push(r.mean)});let ss=Object.entries(seasonal).map(([k,v])=>({k,v:mean(v)}));chart("seasonChart","bar",ss.map(x=>x.k),[{label:"Mean temperature",data:ss.map(x=>x.v),backgroundColor:["#78a9df","#f0b36b","#5ebbb7","#9b8cdb"],borderRadius:5}]);
+ chart("overviewTemp","line",sample.map(r=>r.date.slice(5)),[{label:"Mean",data:sample.map(r=>r.mean),borderColor:"#2f5d7c",backgroundColor:"#5579e91a",fill:true,tension:.25,pointRadius:0,borderWidth:2},{label:"Max",data:sample.map(r=>r.max),borderColor:"#c9822b",tension:.25,pointRadius:0,borderWidth:1.3},{label:"Min",data:sample.map(r=>r.min),borderColor:"#4f8a7b",tension:.25,pointRadius:0,borderWidth:1.3}]);
+ let mr=monthly("rain","sum");chart("overviewRain","bar",mr.map(x=>x.label),[{label:"Rainfall",data:mr.map(x=>x.value),backgroundColor:"#2f5d7c",borderRadius:4}]);
+ let mh=monthly("humidity");chart("overviewHumidity","line",mh.map(x=>x.label),[{label:"Humidity",data:mh.map(x=>x.value),borderColor:"#8a5a6b",backgroundColor:"#8b7ad722",fill:true,tension:.3,pointRadius:2}]);
+ let seasonal={Winter:[],Summer:[],Monsoon:[],Autumn:[]};rows.forEach(r=>{let m=+r.date.slice(5,7);let s=[12,1,2].includes(m)?"Winter":[3,4,5,6].includes(m)?"Summer":[7,8,9].includes(m)?"Monsoon":"Autumn";seasonal[s].push(r.mean)});let ss=Object.entries(seasonal).map(([k,v])=>({k,v:mean(v)}));chart("seasonChart","bar",ss.map(x=>x.k),[{label:"Mean temperature",data:ss.map(x=>x.v),backgroundColor:["#2f5d7c","#c9822b","#4f8a7b","#8a5a6b"],borderRadius:5}]);
  let hottest=rows.reduce((a,b)=>b.max>a.max?b:a,rows[0]),wet=rains.filter(v=>v>=1).length;
  $("insights").innerHTML=`<div class="insight"><div class="insight-icon">☼</div><div><b>Warmest day</b><p>${dateText(hottest.date)} recorded a maximum of ${fmt(hottest.max)}°C.</p></div></div><div class="insight"><div class="insight-icon">☂</div><div><b>Rainfall activity</b><p>${wet} rainy days (at least 1 mm) across the selected period.</p></div></div><div class="insight"><div class="insight-icon">◌</div><div><b>Average humidity</b><p>${fmt(mean(hums),0)}% relative humidity for the selected period.</p></div></div>`;
- let metric=$("tempMetric")?.value||"mean";let metricLabel={mean:"Mean temperature",max:"Maximum temperature",min:"Minimum temperature"}[metric];chart("tempDaily","line",sample.map(r=>r.date.slice(5)),[{label:metricLabel,data:sample.map(r=>r[metric]),borderColor:"#5579e9",backgroundColor:"#5579e91b",fill:true,tension:.25,pointRadius:0}]);
- let mt=monthly(metric);chart("tempMonthly","bar",mt.map(x=>x.label),[{label:metricLabel,data:mt.map(x=>x.value),backgroundColor:"#7395e7",borderRadius:4}]);
- let bins=[0,0,0,0,0];temps.forEach(v=>bins[v<10?0:v<20?1:v<30?2:v<40?3:4]++);chart("tempDistribution","bar",["<10°C","10–20°C","20–30°C","30–40°C",">40°C"],[{label:"Days",data:bins,backgroundColor:"#89a5e9",borderRadius:4}]);
- chart("rainMonthly","bar",mr.map(x=>x.label),[{label:"Rainfall",data:mr.map(x=>x.value),backgroundColor:"#6da9e8",borderRadius:4}]);
- chart("rainSplit","doughnut",["Rainy days","Dry days"],[{data:[wet,rows.length-wet],backgroundColor:["#5fa9df","#e8edf5"],borderWidth:0}],{cutout:"68%"});
- let cal=Array.from({length:12},(_,i)=>({m:i+1,v:[]}));rows.forEach(r=>cal[+r.date.slice(5,7)-1].v.push(r.rain));chart("rainCalendar","bar",cal.map(x=>new Date(2024,x.m-1,1).toLocaleDateString("en",{month:"short"})),[{label:"Average monthly rainfall",data:cal.map(x=>x.v.reduce((a,b)=>a+b,0)/(Math.max(1,new Set(rows.map(r=>r.date.slice(0,4))).size))),backgroundColor:"#80b7d5",borderRadius:4}]);
- let hd=rows.filter(r=>r.humidity!=null);chart("humidityDaily","line",hd.filter((r,i)=>i%Math.max(1,Math.ceil(hd.length/650))===0).map(r=>r.date.slice(5)),[{label:"Humidity",data:hd.filter((r,i)=>i%Math.max(1,Math.ceil(hd.length/650))===0).map(r=>r.humidity),borderColor:"#8b7ad7",backgroundColor:"#8b7ad71c",fill:true,tension:.25,pointRadius:0}]);
- chart("humidityMonthly","line",mh.map(x=>x.label),[{label:"Average humidity",data:mh.map(x=>x.value),borderColor:"#8b7ad7",backgroundColor:"#8b7ad722",fill:true,tension:.3,pointRadius:2}]);
+ let metric=$("tempMetric")?.value||"mean";let metricLabel={mean:"Mean temperature",max:"Maximum temperature",min:"Minimum temperature"}[metric];chart("tempDaily","line",sample.map(r=>r.date.slice(5)),[{label:metricLabel,data:sample.map(r=>r[metric]),borderColor:"#2f5d7c",backgroundColor:"#5579e91b",fill:true,tension:.25,pointRadius:0}]);
+ let mt=monthly(metric);chart("tempMonthly","bar",mt.map(x=>x.label),[{label:metricLabel,data:mt.map(x=>x.value),backgroundColor:"#2f5d7c",borderRadius:4}]);
+ let bins=[0,0,0,0,0];temps.forEach(v=>bins[v<10?0:v<20?1:v<30?2:v<40?3:4]++);chart("tempDistribution","bar",["<10°C","10–20°C","20–30°C","30–40°C",">40°C"],[{label:"Days",data:bins,backgroundColor:"#2f5d7c",borderRadius:4}]);
+ chart("rainMonthly","bar",mr.map(x=>x.label),[{label:"Rainfall",data:mr.map(x=>x.value),backgroundColor:"#2f5d7c",borderRadius:4}]);
+ chart("rainSplit","doughnut",["Rainy days","Dry days"],[{data:[wet,rows.length-wet],backgroundColor:["#2f5d7c","#e4dfd1"],borderWidth:0}],{cutout:"68%"});
+ let cal=Array.from({length:12},(_,i)=>({m:i+1,v:[]}));rows.forEach(r=>cal[+r.date.slice(5,7)-1].v.push(r.rain));chart("rainCalendar","bar",cal.map(x=>new Date(2024,x.m-1,1).toLocaleDateString("en",{month:"short"})),[{label:"Average monthly rainfall",data:cal.map(x=>x.v.reduce((a,b)=>a+b,0)/(Math.max(1,new Set(rows.map(r=>r.date.slice(0,4))).size))),backgroundColor:"#2f5d7c",borderRadius:4}]);
+ let hd=rows.filter(r=>r.humidity!=null);chart("humidityDaily","line",hd.filter((r,i)=>i%Math.max(1,Math.ceil(hd.length/650))===0).map(r=>r.date.slice(5)),[{label:"Humidity",data:hd.filter((r,i)=>i%Math.max(1,Math.ceil(hd.length/650))===0).map(r=>r.humidity),borderColor:"#8a5a6b",backgroundColor:"#8b7ad71c",fill:true,tension:.25,pointRadius:0}]);
+ chart("humidityMonthly","line",mh.map(x=>x.label),[{label:"Average humidity",data:mh.map(x=>x.value),borderColor:"#8a5a6b",backgroundColor:"#8b7ad722",fill:true,tension:.3,pointRadius:2}]);
 }
 async function geocode(name){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
@@ -62,8 +62,8 @@ async function loadLive(){
  $("liveDetails").innerHTML=[["Humidity",fmt(j.current.relative_humidity_2m,0)+"%"],["Wind speed",fmt(j.current.wind_speed_10m)+" km/h"],["Feels like",fmt(j.current.apparent_temperature)+" °C"],["Condition",validNumber(j.current.weather_code)?desc(j.current.weather_code)[0]:"—"]].map(x=>`<div class="live-detail"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
  $("forecastCity").textContent=state.city;$("forecastCondition").textContent=validNumber(j.current.weather_code)?desc(j.current.weather_code)[0]:"Condition unavailable";$("forecastIcon").textContent=validNumber(j.current.weather_code)?desc(j.current.weather_code)[1]:"🌡";$("forecastTemp").textContent=fmt(j.current.temperature_2m,0)+"°";
  $("forecastCards").innerHTML=j.daily.time.map((d,i)=>`<article class="forecast-card"><div class="day">${new Date(d+"T12:00:00").toLocaleDateString("en",{weekday:"short",day:"numeric",month:"short"})}</div><div class="icon">${validNumber(j.daily.weather_code?.[i])?desc(j.daily.weather_code[i])[1]:"🌡"}</div><strong>${fmt(j.daily.temperature_2m_max?.[i],0)}°</strong> <small>/ ${fmt(j.daily.temperature_2m_min?.[i],0)}°</small><p>${validNumber(j.daily.weather_code?.[i])?desc(j.daily.weather_code[i])[0]:"Condition unavailable"}</p><p>Rain chance ${fmt(j.daily.precipitation_probability_max?.[i],0)}%</p></article>`).join("");
- chart("forecastChart","line",j.daily.time.map(d=>new Date(d+"T12:00:00").toLocaleDateString("en",{weekday:"short"})),[{label:"Maximum",data:j.daily.temperature_2m_max,borderColor:"#efad61",tension:.25},{label:"Minimum",data:j.daily.temperature_2m_min,borderColor:"#5d9de1",tension:.25}],{plugins:{legend:{display:true,labels:{usePointStyle:true,boxWidth:7,font:{size:9}}}}});
- $("connectionText").textContent="Live connection active";document.querySelector(".connection i").style.background="#45d39d";
+ chart("forecastChart","line",j.daily.time.map(d=>new Date(d+"T12:00:00").toLocaleDateString("en",{weekday:"short"})),[{label:"Maximum",data:j.daily.temperature_2m_max,borderColor:"#c9822b",tension:.25},{label:"Minimum",data:j.daily.temperature_2m_min,borderColor:"#2f5d7c",tension:.25}],{plugins:{legend:{display:true,labels:{usePointStyle:true,boxWidth:7,font:{size:9}}}}});
+ $("connectionText").textContent="Live connection active";document.querySelector(".connection i").style.background="#4d8f5b";
 }
 async function loadArchive(){
  let start=$("fromDate").value,end=$("toDate").value;if(!start||!end||start>end)throw Error("Select a valid date range.");
@@ -117,8 +117,8 @@ async function runTwoCityCompare(){
   const results=await Promise.all([fetchCityLive(a),fetchCityLive(b)]);
   $("compareCards").innerHTML=results.map(compareCard).join("");
   chart("twoCityChart","bar",["Current temperature","Feels like"],[
-   {label:results[0].name,data:[results[0].temperature_2m,results[0].apparent_temperature],backgroundColor:"#5579e9",borderRadius:5},
-   {label:results[1].name,data:[results[1].temperature_2m,results[1].apparent_temperature],backgroundColor:"#5dbcc5",borderRadius:5}
+   {label:results[0].name,data:[results[0].temperature_2m,results[0].apparent_temperature],backgroundColor:"#2f5d7c",borderRadius:5},
+   {label:results[1].name,data:[results[1].temperature_2m,results[1].apparent_temperature],backgroundColor:"#4f8a7b",borderRadius:5}
   ]);
   $("compareStatus").textContent=`Live conditions loaded successfully · Updated ${new Date().toLocaleTimeString()}`;
  }catch(e){$("compareStatus").textContent=e.message;toast("City comparison failed: "+e.message)}
@@ -134,7 +134,7 @@ async function runMultiCityCompare(){
   const failures=settled.map((x,i)=>x.status==="rejected"?`${names[i]}: ${x.reason.message}`:null).filter(Boolean);
   if(!results.length)throw Error(failures.join(" · ")||"No city weather data returned.");
   $("multiCityCards").innerHTML=results.map(compareCard).join("");
-  chart("multiCityChart","bar",results.map(x=>x.name),[{label:"Current temperature (°C)",data:results.map(x=>x.temperature_2m),backgroundColor:"#7395e7",borderRadius:5}]);
+  chart("multiCityChart","bar",results.map(x=>x.name),[{label:"Current temperature (°C)",data:results.map(x=>x.temperature_2m),backgroundColor:"#2f5d7c",borderRadius:5}]);
   $("multiStatus").textContent=`${results.length} of ${names.length} cities loaded · ${failures.length?"Could not load: "+failures.join(" | "):"All live readings updated "+new Date().toLocaleTimeString()}`;
  }catch(e){$("multiStatus").textContent=e.message;toast("City comparison failed: "+e.message)}
  finally{$("multiCompareBtn").disabled=false}
@@ -222,15 +222,15 @@ function rrRenderChart(h){
  const labels=(h.time||[]).map(t=>{const d=new Date(t);return Number.isNaN(d.getTime())?String(t):d.toLocaleString("en",{weekday:"short",hour:"numeric",hour12:true})});
  // Uses the existing chart() helper, which destroys any previous chart on the same canvas.
  chart("rrHourlyChart","bar",labels,[
-  {type:"bar",label:"Hourly rainfall (mm)",data:h.precipitation,backgroundColor:"#6da9e8",borderRadius:3,yAxisID:"y",order:3},
+  {type:"bar",label:"Hourly rainfall (mm)",data:h.precipitation,backgroundColor:"#2f5d7c",borderRadius:3,yAxisID:"y",order:3},
   {type:"line",label:"Rolling 3-hour total (mm)",data:h.rolling_3h,borderColor:"#f07c22",backgroundColor:"#f07c22",tension:.25,pointRadius:0,borderWidth:2,spanGaps:false,yAxisID:"y",order:1},
-  {type:"line",label:"Rain probability (%)",data:h.probability,borderColor:"#8b7ad7",backgroundColor:"#8b7ad7",borderDash:[5,4],tension:.25,pointRadius:0,borderWidth:1.5,spanGaps:false,yAxisID:"y1",order:2}
+  {type:"line",label:"Rain probability (%)",data:h.probability,borderColor:"#8a5a6b",backgroundColor:"#8a5a6b",borderDash:[5,4],tension:.25,pointRadius:0,borderWidth:1.5,spanGaps:false,yAxisID:"y1",order:2}
  ],{
   plugins:{legend:{display:true,labels:{usePointStyle:true,boxWidth:7,font:{size:9}}}},
   scales:{
-   x:{grid:{display:false},ticks:{color:"#98a3b3",font:{size:9},maxTicksLimit:12,maxRotation:0}},
-   y:{beginAtZero:true,position:"left",title:{display:true,text:"mm",font:{size:9}},grid:{color:"#edf0f5"},ticks:{color:"#98a3b3",font:{size:9}}},
-   y1:{beginAtZero:true,max:100,position:"right",title:{display:true,text:"%",font:{size:9}},grid:{drawOnChartArea:false},ticks:{color:"#98a3b3",font:{size:9}}}
+   x:{grid:{display:false},ticks:{color:"#7c7f74",font:{size:9},maxTicksLimit:12,maxRotation:0}},
+   y:{beginAtZero:true,position:"left",title:{display:true,text:"mm",font:{size:9}},grid:{color:"#e4dfd1"},ticks:{color:"#7c7f74",font:{size:9}}},
+   y1:{beginAtZero:true,max:100,position:"right",title:{display:true,text:"%",font:{size:9}},grid:{drawOnChartArea:false},ticks:{color:"#7c7f74",font:{size:9}}}
   }
  });
 }
@@ -366,7 +366,7 @@ async function rmLoad(){
 function rmRender(data){
  if(typeof L==="undefined")return rmSetStatus("Map library failed to load (check internet).",true);
  const c=data.center;
- if(!rmState.map){rmState.map=L.map("rmMap").setView([c.lat,c.lon],11);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap contributors"}).addTo(rmState.map)}
+ if(!rmState.map){rmState.map=L.map("rmMap").setView([c.lat,c.lon],11);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(rmState.map)}
  rmState.map.invalidateSize();
  if(rmState.layer)rmState.layer.remove();
  rmState.layer=L.layerGroup().addTo(rmState.map);
@@ -427,9 +427,9 @@ async function mpLoad(){
   mpTable("mpTemp",["Model","RMSE (°C)","MAE (°C)","ms / prediction"],tn.map(n=>[n,tm[n].rmse,tm[n].mae,tm[n].ms]),tb);
   mpTable("mpDataset",["City","Hourly rows","From","To","Elevation (m)"],data.dataset.map(d=>[d.city,d.rows.toLocaleString(),d.start,d.end,d.elevation]));
   const names=Object.keys(c24.models);
-  chart("mpF1Chart","bar",names,[{label:"24 h heavy rain",data:names.map(n=>c24.models[n].f1),backgroundColor:"#5579e9",borderRadius:4},{label:"6 h heavy rain",data:c6?names.map(n=>c6.models[n]?c6.models[n].f1:null):[],backgroundColor:"#f0ad61",borderRadius:4}],{scales:{x:{grid:{display:false},ticks:{font:{size:8},maxRotation:30}},y:{beginAtZero:true,max:1,title:{display:true,text:"F1",font:{size:9}}}},plugins:{legend:{display:true,labels:{usePointStyle:true,boxWidth:7,font:{size:9}}}}});
+  chart("mpF1Chart","bar",names,[{label:"24 h heavy rain",data:names.map(n=>c24.models[n].f1),backgroundColor:"#2f5d7c",borderRadius:4},{label:"6 h heavy rain",data:c6?names.map(n=>c6.models[n]?c6.models[n].f1:null):[],backgroundColor:"#c9822b",borderRadius:4}],{scales:{x:{grid:{display:false},ticks:{font:{size:8},maxRotation:30}},y:{beginAtZero:true,max:1,title:{display:true,text:"F1",font:{size:9}}}},plugins:{legend:{display:true,labels:{usePointStyle:true,boxWidth:7,font:{size:9}}}}});
   const imp=Object.entries(m.feature_importance.y24).slice(0,10);
-  chart("mpImpChart","bar",imp.map(x=>x[0]),[{label:"Importance (%)",data:imp.map(x=>x[1]),backgroundColor:"#8b7ad7",borderRadius:3}],{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:"#edf0f5"}},y:{grid:{display:false},ticks:{font:{size:9}}}}});
+  chart("mpImpChart","bar",imp.map(x=>x[0]),[{label:"Importance (%)",data:imp.map(x=>x[1]),backgroundColor:"#8a5a6b",borderRadius:3}],{indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:"#e4dfd1"}},y:{grid:{display:false},ticks:{font:{size:9}}}}});
   $("mpNote").textContent="These numbers were measured by code on data the model never saw. Heavy rain is rare, so accuracy is misleading; precision (how many alerts were real), recall (how many storms were caught), F1 (balance) and PR-AUC (overall rare-event quality) are reported instead. Data: ERA5 reanalysis via Open-Meteo, not raw station readings.";
   mpState.loaded=true;
  }catch(e){$("mpStatus").textContent=e.message;$("mpStatus").classList.add("error")}
@@ -441,3 +441,21 @@ function mpInit(){
 }
 mpInit();
 /* ===== END NEW: Heavy Rainfall Risk Detection ===== */
+
+/* ===== Per-tab routes: /forecast/, /riskmap/ ... so reload keeps the page ===== */
+(function(){
+ const navs=Array.from(document.querySelectorAll(".nav[data-page]"));
+ const pages=navs.map(b=>b.dataset.page);
+ const pathOf=p=>p==="overview"?"/":"/"+p+"/";
+ const pageFromPath=()=>{const s=location.pathname.replace(/^\/+|\/+$/g,"");return pages.includes(s)?s:"overview"};
+ let restoring=false;
+ function show(p){const b=navs.find(x=>x.dataset.page===p);if(b&&!b.classList.contains("active")){restoring=true;b.click();restoring=false}}
+ navs.forEach(b=>b.addEventListener("click",()=>{
+  if(restoring)return;
+  const url=pathOf(b.dataset.page);
+  if(location.pathname!==url)history.pushState({page:b.dataset.page},"",url+location.search);
+ }));
+ window.addEventListener("popstate",()=>show(pageFromPath()));
+ show(pageFromPath());
+})();
+(function(){const el=document.getElementById("rmMap");if(el&&window.ResizeObserver)new ResizeObserver(()=>{if(typeof rmState!=="undefined"&&rmState.map)rmState.map.invalidateSize()}).observe(el)})();

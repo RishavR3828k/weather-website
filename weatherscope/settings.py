@@ -99,3 +99,7 @@ RAINFALL_CACHE_SECONDS = 600  # cache reports per location for 10 minutes
 # ---------------------------------------------------------------------------
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()   # put it in .env (never commit it)
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+
+# Send the site origin as Referer to third parties (map tile servers require a Referer; Django's default
+# "same-origin" strips it on cross-site requests and tile.openstreetmap.org then answers "403 Access blocked").
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
