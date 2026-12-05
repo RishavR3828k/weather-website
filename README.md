@@ -1,21 +1,47 @@
 # WeatherScope – Fixed City Search & Compare
 
-## Run the dashboard (Django + pipenv)
-The site is now served by Django (needed for the Heavy Rainfall Risk Detection API).
-Requires Python 3.13 and pipenv (`pip install --user pipenv`).
-1. `pipenv install` (creates the virtualenv from `Pipfile.lock`)
-2. `pipenv run python manage.py migrate` (only creates Django's built-in tables)
-3. `pipenv run python manage.py runserver`
-4. Open `http://127.0.0.1:8000/`.
-5. Keep an internet connection enabled: weather data comes from Open-Meteo; charts use Chart.js from jsDelivr.
+## Setup (Django + pipenv)
 
-Alternatively, run `pipenv shell` once and then use plain `python manage.py ...` commands.
-pipenv automatically loads `.env` (e.g. `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=1`); keep `.env` out of git.
-Without pipenv: `pip install -r requirements.txt`, then the same `manage.py` commands.
+The site is served by Django (needed for the Heavy Rainfall Risk Detection API and the ML features).
 
-The trained models (`models/`) and the downloaded weather data (`data/raw/`) are committed, so no download or training is needed to run. Optional: copy `.env.example` to `.env` to set `GEMINI_API_KEY` for the assistant (loaded automatically).
+**Prerequisites:** Python 3.13 and an internet connection (weather data comes from Open-Meteo; charts load Chart.js from a CDN).
 
-Live Server / `python -m http.server` no longer work: the rainfall feature needs the Django endpoint.
+```bash
+# 1. Get the code (run everything below from the folder that contains manage.py)
+git clone <repo-url>
+cd <repo-folder>
+
+# 2. Install pipenv (once per machine)
+pip install --user pipenv
+
+# 3. Create the virtualenv and install packages from Pipfile.lock
+pipenv install
+
+# 4. Create Django's built-in tables (makes db.sqlite3)
+pipenv run python manage.py migrate
+
+# 5. Start the server
+pipenv run python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/. Each sidebar tab has its own URL (for example `/forecast/`, `/riskmap/`), so reloading keeps you on the same tab.
+
+The trained models (`models/`) and the downloaded weather data (`data/raw/`) are committed, so no download or training is needed to run.
+
+### Optional
+- **Shell:** run `pipenv shell` once, then use plain `python manage.py ...` without the `pipenv run` prefix.
+- **AI assistant:** copy `.env.example` to `.env` (`copy .env.example .env` on Windows) and set `GEMINI_API_KEY=...`. It is loaded automatically; without a key everything else still works. Keep `.env` out of git.
+- **Tests:** `pipenv run python manage.py test`
+- **Dev tools:** `pipenv install --dev` adds matplotlib and jupyter (only needed for `make_figures` and notebooks).
+- **Without pipenv:** `pip install -r requirements.txt`, then the same `manage.py` commands.
+
+### Troubleshooting
+- `pipenv` not found on Windows: use `python -m pipenv install` and `python -m pipenv run python manage.py runserver`.
+- Wrong Python version: the Pipfile pins 3.13. Install it, or run `pipenv --python 3.13 install`.
+- `ModuleNotFoundError: pandas`: you ran `python manage.py ...` outside the virtualenv. Use `pipenv run` or `pipenv shell`.
+- Blank forecast or charts: the app needs internet for Open-Meteo and the Chart.js CDN.
+
+Live Server / `python -m http.server` do not work: the app needs the Django endpoints.
 
 ## ML features (heavy-rain model, flood risk, risk map, assistant)
 The trained models and results are already in `models/` and `reports/`. To rebuild from scratch:
