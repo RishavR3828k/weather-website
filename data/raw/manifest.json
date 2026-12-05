@@ -1,0 +1,163 @@
+{
+  "dehradun": {
+    "name": "Dehradun",
+    "lat": 30.333918,
+    "lon": 77.97186,
+    "elevation": 652.0,
+    "rows": 43824,
+    "start": "2021-01-01 00:00:00",
+    "end": "2025-12-31 23:00:00",
+    "missing": {
+      "precipitation": 0,
+      "relative_humidity_2m": 0,
+      "dew_point_2m": 0,
+      "pressure_msl": 0,
+      "cloud_cover": 0,
+      "wind_speed_10m": 0,
+      "wind_direction_10m": 0,
+      "temperature_2m": 0,
+      "soil_moisture_0_to_7cm": 0,
+      "soil_moisture_7_to_28cm": 0
+    },
+    "downloaded_at": "2026-12-05T16:03:24+00:00",
+    "source": "Open-Meteo archive (ERA5 reanalysis)"
+  },
+  "delhi": {
+    "name": "Delhi",
+    "lat": 28.576448,
+    "lon": 77.18678,
+    "elevation": 214.0,
+    "rows": 43824,
+    "start": "2021-01-01 00:00:00",
+    "end": "2025-12-31 23:00:00",
+    "missing": {
+      "precipitation": 0,
+      "relative_humidity_2m": 0,
+      "dew_point_2m": 0,
+      "pressure_msl": 0,
+      "cloud_cover": 0,
+      "wind_speed_10m": 0,
+      "wind_direction_10m": 0,
+      "temperature_2m": 0,
+      "soil_moisture_0_to_7cm": 0,
+      "soil_moisture_7_to_28cm": 0
+    },
+    "downloaded_at": "2026-12-05T16:03:43+00:00",
+    "source": "Open-Meteo archive (ERA5 reanalysis)"
+  },
+  "mumbai": {
+    "name": "Mumbai",
+    "lat": 19.086115,
+    "lon": 72.85291,
+    "elevation": 6.0,
+    "rows": 43824,
+    "start": "2021-01-01 00:00:00",
+    "end": "2025-12-31 23:00:00",
+    "missing": {
+      "precipitation": 0,
+      "relative_humidity_2m": 0,
+      "dew_point_2m": 0,
+      "pressure_msl": 0,
+      "cloud_cover": 0,
+      "wind_speed_10m": 0,
+      "wind_direction_10m": 0,
+      "temperature_2m": 0,
+      "soil_moisture_0_to_7cm": 0,
+      "soil_moisture_7_to_28cm": 0
+    },
+    "downloaded_at": "2026-12-05T16:03:52+00:00",
+    "source": "Open-Meteo archive (ERA5 reanalysis)"
+  },
+  "chennai": {
+    "name": "Chennai",
+    "lat": 13.110721,
+    "lon": 80.2459,
+    "elevation": 12.0,
+    "rows": 43824,
+    "start": "2021-01-01 00:00:00",
+    "end": "2025-12-31 23:00:00",
+    "missing": {
+      "precipitation": 0,
+      "relative_humidity_2m": 0,
+      "dew_point_2m": 0,
+      "pressure_msl": 0,
+      "cloud_cover": 0,
+      "wind_speed_10m": 0,
+      "wind_direction_10m": 0,
+      "temperature_2m": 0,
+      "soil_moisture_0_to_7cm": 0,
+      "soil_moisture_7_to_28cm": 0
+    },
+    "downloaded_at": "2026-12-05T16:04:02+00:00",
+    "source": "Open-Meteo archive (ERA5 reanalysis)"
+  },
+  "kolkata": {
+    "name": "Kolkata",
+    "lat": 22.601053,
+    "lon": 88.31776,
+    "elevation": 12.0,
+    "rows": 43824,
+    "start": "2021-01-01 00:00:00",
+    "end": "2025-12-31 23:00:00",
+    "missing": {
+      "precipitation": 0,
+      "relative_humidity_2m": 0,
+      "dew_point_2m": 0,
+      "pressure_msl": 0,
+      "cloud_cover": 0,
+      "wind_speed_10m": 0,
+      "wind_direction_10m": 0,
+      "temperature_2m": 0,
+      "soil_moisture_0_to_7cm": 0,
+      "soil_moisture_7_to_28cm": 0
+    },
+    "downloaded_at": "2026-12-05T16:04:13+00:00",
+    "source": "Open-Meteo archive (ERA5 reanalysis)"
+  },
+  "guwahati": {
+    "name": "Guwahati",
+    "lat": 26.115992,
+    "lon": 91.77437,
+    "elevation": 52.0,
+    "rows": 43824,
+    "start": "2021-01-01 00:00:00",
+    "end": "2025-12-31 23:00:00",
+    "missing": {
+      "precipitation": 0,
+      "relative_humidity_2m": 0,
+      "dew_point_2m": 0,
+      "pressure_msl": 0,
+      "cloud_cover": 0,
+      "wind_speed_10m": 0,
+      "wind_direction_10m": 0,
+      "temperature_2m": 0,
+      "soil_moisture_0_to_7cm": 0,
+      "soil_moisture_7_to_28cm": 0
+    },
+    "downloaded_at": "2026-12-05T16:04:22+00:00",
+    "source": "Open-Meteo archive (ERA5 reanalysis)"
+  },
+  "bengaluru": {
+    "name": "Bengaluru",
+    "lat": 12.970123,
+    "lon": 77.56364,
+    "elevation": 910.0,
+    "rows": 43824,
+    "start": "2021-01-01 00:00:00",
+    "end": "2025-12-31 23:00:00",
+    "missing": {
+      "precipitation": 0,
+      "relative_humidity_2m": 0,
+      "dew_point_2m": 0,
+      "pressure_msl": 0,
+      "cloud_cover": 0,
+      "wind_speed_10m": 0,
+      "wind_direction_10m": 0,
+      "temperature_2m": 0,
+      "soil_moisture_0_to_7cm": 0,
+      "soil_moisture_7_to_28cm": 0
+    },
+    "downloaded_at": "2026-12-05T16:04:35+00:00",
+    "source": "Open-Meteo archive (ERA5 reanalysis)"
+  }
+}

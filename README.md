@@ -13,6 +13,8 @@ Alternatively, run `pipenv shell` once and then use plain `python manage.py ...`
 pipenv automatically loads `.env` (e.g. `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=1`); keep `.env` out of git.
 Without pipenv: `pip install -r requirements.txt`, then the same `manage.py` commands.
 
+The trained models (`models/`) and the downloaded weather data (`data/raw/`) are committed, so no download or training is needed to run. Optional: copy `.env.example` to `.env` to set `GEMINI_API_KEY` for the assistant (loaded automatically).
+
 Live Server / `python -m http.server` no longer work: the rainfall feature needs the Django endpoint.
 
 ## ML features (heavy-rain model, flood risk, risk map, assistant)
